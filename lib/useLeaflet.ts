@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 
 // Leaflet CSS is imported so Vite bundles it. Importing the .css path directly
@@ -175,5 +175,3 @@ export function clusterMarkers(
 }
 
 export { L };
-export type LeafletMap = L.Map;
-export const _useCallback = useCallback;

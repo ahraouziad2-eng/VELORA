@@ -18,10 +18,8 @@ import {
   getCurrentPosition,
   clusterMarkers,
   L,
-  type LeafletMap,
 } from '@/lib/useLeaflet';
 import {
-  TILE_LAYERS,
   DEFAULT_CENTER,
   DEFAULT_ZOOM,
   ALGERIA_BOUNDS,
@@ -396,6 +394,7 @@ export default function MapScreen() {
                 { label: t('offerType.forRent'), value: 'FOR_RENT' },
                 { label: t('offerType.forPartnership'), value: 'FOR_PARTNERSHIP' },
                 { label: t('offerType.forInvestment'), value: 'FOR_INVESTMENT' },
+                { label: t('offerType.forSale'), value: 'FOR_SALE' },
               ]}
             />
             <Text style={styles.filterLabel}>{t('explore.landType')}</Text>

@@ -444,6 +444,7 @@ const translations: Record<Locale, Record<string, string>> = {
     'offerType.forRent': 'للإيجار',
     'offerType.forPartnership': 'للشراكة',
     'offerType.forInvestment': 'للاستثمار',
+    'offerType.forSale': 'للبيع',
     'offerType.none': 'غير متاح',
 
     'priority.low': 'منخفضة',
@@ -1061,6 +1062,7 @@ const translations: Record<Locale, Record<string, string>> = {
     'offerType.forRent': 'À louer',
     'offerType.forPartnership': 'Partenariat',
     'offerType.forInvestment': 'Investissement',
+    'offerType.forSale': 'À vendre',
     'offerType.none': 'N/A',
 
     'priority.low': 'Bas',
@@ -1678,6 +1680,7 @@ const translations: Record<Locale, Record<string, string>> = {
     'offerType.forRent': 'For Rent',
     'offerType.forPartnership': 'For Partnership',
     'offerType.forInvestment': 'For Investment',
+    'offerType.forSale': 'For Sale',
     'offerType.none': 'N/A',
 
     'priority.low': 'Low',

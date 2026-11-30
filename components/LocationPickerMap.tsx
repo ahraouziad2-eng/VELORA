@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, TextInput } from 'react-native';
 import { Navigation, MapPin } from 'lucide-react-native';
 import { useI18n } from '@/lib/i18n';
 import { Colors } from '@/constants/colors';
@@ -190,8 +190,7 @@ export function LocationPickerMap({
   );
 }
 
-// TextInput is imported from react-native but we need web-compatible styles
-import { TextInput } from 'react-native';
+// TextInput imported at top
 
 const styles = StyleSheet.create({
   container: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: Colors.neutral.borderLight },
