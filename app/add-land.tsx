@@ -15,6 +15,7 @@ import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { Card } from '@/components/ui/Card';
 import { WILAYAS } from '@/constants/wilayas';
 import { AccountRequiredModal } from '@/components/ui/AccountRequiredModal';
+import { LocationPickerMap } from '@/components/LocationPickerMap';
 import { ContactFields } from '@/components/ContactFields';
 import { ContactDraft, ContactErrors, validateContact, hasContactErrors, initialContactDraft, unsavedPhoneFor, formatLocalPhone } from '@/lib/phone';
 import * as ImagePicker from 'expo-image-picker';
@@ -260,12 +261,21 @@ export default function AddLandScreen() {
         {step === 2 && (
           <View>
             <Text style={styles.stepTitle}>{t('addLand.selectOnMap')}</Text>
-            <View style={styles.mapPlaceholder}>
-              <MapPin size={48} color={Colors.primary.muted} />
-              <Text style={styles.mapPlaceholderText}>{t('addLand.selectOnMap')}</Text>
+            <LocationPickerMap
+              latitude={latitude}
+              longitude={longitude}
+              onLocationChange={(lat, lng) => { setLatitude(lat); setLongitude(lng); }}
+              wilayaName={wilaya}
+              communeName={commune}
+            />
+            <View style={styles.coordRow}>
+              <View style={styles.coordInputWrap}>
+                <Input label={t('addLand.latitude')} value={latitude} onChangeText={setLatitude} placeholder="36.7538" keyboardType="numeric" />
+              </View>
+              <View style={styles.coordInputWrap}>
+                <Input label={t('addLand.longitude')} value={longitude} onChangeText={setLongitude} placeholder="3.0588" keyboardType="numeric" />
+              </View>
             </View>
-            <Input label={t('addLand.latitude')} value={latitude} onChangeText={setLatitude} placeholder="36.7538" keyboardType="numeric" />
-            <Input label={t('addLand.longitude')} value={longitude} onChangeText={setLongitude} placeholder="3.0588" keyboardType="numeric" />
           </View>
         )}
 
@@ -409,4 +419,6 @@ const styles = StyleSheet.create({
   reviewValue: { fontSize: 14, fontWeight: '600', color: Colors.neutral.text, fontFamily: 'System' },
   pendingMsg: { fontSize: 14, color: Colors.warning.main, textAlign: 'center', marginTop: 16, fontFamily: 'System' },
   bottomBar: { flexDirection: 'row', gap: 12, padding: 16, paddingBottom: 32, backgroundColor: Colors.neutral.white, borderTopWidth: 1, borderTopColor: Colors.neutral.borderLight },
+  coordRow: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  coordInputWrap: { flex: 1 },
 });
