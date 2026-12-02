@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 
 // Leaflet CSS is imported so Vite bundles it. Importing the .css path directly
@@ -15,24 +15,33 @@ export interface LeafletMapOptions {
 }
 
 /**
- * Creates and manages a Leaflet map instance attached to a container ref.
- * Returns the map instance once mounted, or null while initializing.
+ * Creates and manages a Leaflet map instance. Attach the returned `setContainer`
+ * callback as the map div's `ref` — the map initializes the moment the div
+ * mounts (even if that happens after the first render, e.g. behind a loading
+ * state) and is destroyed when the div unmounts. Container resizes (tab
+ * switches, panel toggles) trigger `invalidateSize` automatically.
  */
-export function useLeafletMap(
-  containerRef: React.RefObject<HTMLDivElement | null>,
-  options: LeafletMapOptions = {}
-): L.Map | null {
+export function useLeafletMap(options: LeafletMapOptions = {}): {
+  setContainer: (el: HTMLDivElement | null) => void;
+  map: L.Map | null;
+} {
   const [map, setMap] = useState<L.Map | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
   const optionsRef = useRef(options);
   optionsRef.current = options;
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-    if (map) return;
+  const setContainer = useCallback((el: HTMLDivElement | null) => {
+    if (!el) {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+      setMap(null);
+      return;
+    }
+    if (mapRef.current) return;
 
-    const el = containerRef.current;
     const opts = optionsRef.current;
-
     const instance = L.map(el, {
       center: opts.center || [28.0, 2.6],
       zoom: opts.zoom ?? 5,
@@ -48,16 +57,31 @@ export function useLeafletMap(
     // is only a safety net.
     delete (L.Icon.Default.prototype as any)._getIconUrl;
 
+    mapRef.current = instance;
     setMap(instance);
+  }, []);
 
+  useEffect(() => {
     return () => {
-      instance.remove();
-      setMap(null);
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [containerRef]);
+  }, []);
 
-  return map;
+  useEffect(() => {
+    if (!map) return;
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(map.getContainer());
+    const timer = window.setTimeout(() => map.invalidateSize(), 150);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [map]);
+
+  return { setContainer, map };
 }
 
 /**

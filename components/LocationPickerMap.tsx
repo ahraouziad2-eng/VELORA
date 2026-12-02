@@ -37,8 +37,7 @@ export function LocationPickerMap({
   height = 280,
 }: LocationPickerMapProps) {
   const { t } = useI18n();
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const map = useLeafletMap(containerRef, {
+  const { setContainer, map } = useLeafletMap({
     center: latitude && longitude ? [parseFloat(latitude), parseFloat(longitude)] : DEFAULT_CENTER,
     zoom: latitude && longitude ? 13 : DEFAULT_ZOOM,
     minZoom: 4,
@@ -176,7 +175,7 @@ export function LocationPickerMap({
       )}
 
       <View style={styles.mapWrap}>
-        <div ref={containerRef} style={{ width: '100%', flex: 1, background: '#e5e5e5', borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }} />
+        <div ref={setContainer} style={{ width: '100%', flex: 1, background: '#e5e5e5', borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }} />
         {!latitude && !longitude && (
           <View style={styles.hintOverlay}>
             <View style={styles.hintBadge}>
@@ -189,8 +188,6 @@ export function LocationPickerMap({
     </View>
   );
 }
-
-// TextInput imported at top
 
 const styles = StyleSheet.create({
   container: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: Colors.neutral.borderLight },

@@ -79,14 +79,14 @@ export default function MapScreen() {
   const [locating, setLocating] = useState(false);
   const [listVisible, setListVisible] = useState(true);
 
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const map = useLeafletMap(mapContainerRef, {
+  const { setContainer: setMapContainer, map } = useLeafletMap({
     center: DEFAULT_CENTER,
     zoom: DEFAULT_ZOOM,
     minZoom: 4,
     maxBounds: ALGERIA_BOUNDS,
     zoomControl: Platform.OS === 'web',
   });
+  const didFitBoundsRef = useRef(false);
 
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const labelsLayerRef = useRef<L.TileLayer | null>(null);
@@ -266,6 +266,25 @@ export default function MapScreen() {
     return () => { map.off('zoomend moveend', handler); };
   }, [map]);
 
+  // Fit Algeria bounds once the map exists, then fit markers once data loads
+  useEffect(() => {
+    if (!map) return;
+    if (loading) return;
+    if (didFitBoundsRef.current) return;
+    didFitBoundsRef.current = true;
+    if (filteredLands.length > 0) {
+      const bounds = L.latLngBounds(
+        filteredLands
+          .filter((l) => l.latitude != null && l.longitude != null)
+          .map((l) => [l.latitude!, l.longitude!] as [number, number])
+      );
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 10 });
+    } else {
+      map.fitBounds(ALGERIA_BOUNDS as unknown as L.LatLngBoundsExpression, { padding: [10, 10] });
+    }
+    map.invalidateSize();
+  }, [map, loading, filteredLands]);
+
   // Geolocation
   const handleLocateMe = async () => {
     if (!map) return;
@@ -324,8 +343,6 @@ export default function MapScreen() {
   const clearFilters = () => setFilters(DEFAULT_FILTERS);
 
   const activeFilterCount = Object.values(filters).filter((v) => v !== '').length;
-
-  if (loading) return <LoadingState />;
 
   return (
     <View style={styles.container}>
@@ -440,12 +457,17 @@ export default function MapScreen() {
         </View>
       )}
 
-      {/* Map container */}
+      {/* Map container — always mounted so Leaflet can attach; loading/error are overlays */}
       <View style={styles.mapWrap}>
         <div
-          ref={mapContainerRef}
+          ref={setMapContainer}
           style={{ width: '100%', height: '100%', background: '#e5e5e5' }}
         />
+        {loading && !loadFailed && (
+          <View style={styles.mapOverlay}>
+            <LoadingState />
+          </View>
+        )}
         {loadFailed && (
           <View style={styles.mapOverlay}>
             <EmptyState
